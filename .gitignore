@@ -1,0 +1,11 @@
+
+firebase-config.json
+.env
+avia.db
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+.DS_Store

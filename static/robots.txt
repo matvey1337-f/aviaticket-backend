@@ -1,8 +1,7 @@
 User-agent: *
-Disallow: /admin/
-Disallow: /profile/
-Disallow: /login
-Disallow: /register
 Disallow: /api/
+Disallow: /tickets
+Disallow: /login
+Allow: /
 
-Sitemap: https://example.com/sitemap.xml
+Sitemap: https://aviaticket.localhost/sitemap.xml

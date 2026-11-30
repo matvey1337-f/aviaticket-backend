@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои билеты - Авиатикет</title>
+    <meta name="robots" content="noindex, nofollow">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f8fafc; color: #1e293b; }
+        .header { background: #1e3a8a; padding: 20px 40px; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .header a { color: white; text-decoration: none; font-weight: 500; }
+        .container { max-width: 900px; margin: 40px auto; padding: 20px; }
+        h1 { color: #1e3a8a; margin-bottom: 20px; font-size: 28px; }
+        .ticket-card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 5px solid #2563eb; display: flex; justify-content: space-between; align-items: center; }
+        .ticket-info h3 { margin-bottom: 5px; color: #1e293b; }
+        .ticket-info p { color: #64748b; font-size: 14px; margin-bottom: 2px; }
+        .ticket-price { font-size: 20px; font-weight: bold; color: #2563eb; }
+        .empty-state { text-align: center; padding: 40px; background: white; border-radius: 12px; }
+        .back-btn { display: inline-block; margin-top: 20px; padding: 12px 24px; background: #2563eb; color: white; text-decoration: none; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <strong>✈️ Авиатикет</strong>
+        <a href="/">На главную</a>
+    </div>
+    <div class="container">
+        <h1>Мои билеты</h1>
+        <div id="ticketsList">
+            <p style="color: #64748b;">Загрузка билетов...</p>
+        </div>
+    </div>
+
+    <script>
+        async function loadTickets() {
+            const container = document.getElementById('ticketsList');
+            try {
+                const response = await fetch('/api/my-tickets');
+                const tickets = await response.json();
+
+                if (tickets.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <p style="font-size: 48px; margin-bottom: 10px;">🎫</p>
+                            <p>У вас пока нет купленных билетов.</p>
+                            <a href="/" class="back-btn">Найти билеты</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = '';
+                tickets.forEach(ticket => {
+                    let dateStr = ticket.depart_at || 'Дата не указана';
+                    if (dateStr.includes('T')) {
+                        const [date, time] = dateStr.split('T');
+                        dateStr = `${date.split('-').reverse().join('.')} в ${time}`;
+                    }
+
+                    const card = document.createElement('div');
+                    card.className = 'ticket-card';
+                    card.innerHTML = `
+                        <div class="ticket-info">
+                            <h3>${ticket.from_code} → ${ticket.to_code} (Рейс ${ticket.flight_number})</h3>
+                            <p>Пассажир: ${ticket.passenger}</p>
+                            <p>Вылет: ${dateStr}</p>
+                        </div>
+                        <div class="ticket-price">Куплен</div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = `<p style="color: red;">Ошибка при загрузке билетов.</p>`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadTickets);
+    </script>
+</body>
+</html>
