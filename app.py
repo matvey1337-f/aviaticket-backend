@@ -6,7 +6,6 @@ from firebase_admin import credentials, firestore
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 
-# Инициализация Firebase
 cred_path = os.environ.get("FIREBASE_CREDENTIALS", "firebase-config.json")
 cred = credentials.Certificate(cred_path)
 firebase_admin.initialize_app(cred)
@@ -115,8 +114,6 @@ def my_tickets():
     email = request.args.get('email')
     if not email:
         return jsonify([])
-
-    # Убрали order_by и limit, чтобы Firebase не требовал композитный индекс
     tickets_ref = db.collection("tickets").where("email", "==", email)
     docs = tickets_ref.stream()
     
@@ -135,11 +132,9 @@ def my_tickets():
         
         result.append(t)
     
-    # Сортируем в Python и берем 10 последних
     result.sort(key=lambda x: x.get('created_at', ''), reverse=True)
     return jsonify(result[:10])
 
-# --- Страницы фронтенда ---
 @app.get("/")
 def index(): return app.send_static_file("index.html")
 @app.get("/about")

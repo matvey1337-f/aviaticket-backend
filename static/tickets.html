@@ -25,7 +25,6 @@
             const container = document.getElementById('ticketsList');
             const userEmail = localStorage.getItem('user_email');
 
-            // Если пользователь не вошел, просим его войти
             if (!userEmail) {
                 container.innerHTML = `
                     <div class="text-center py-10 bg-white rounded-xl shadow">
@@ -38,7 +37,6 @@
             }
 
             try {
-                // Передаем email в запрос, чтобы получить только его билеты
                 const response = await fetch('/api/my-tickets?email=' + encodeURIComponent(userEmail));
                 const tickets = await response.json();
 
