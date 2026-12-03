@@ -5,46 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Мои билеты - Авиатикет</title>
     <meta name="robots" content="noindex, nofollow">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f8fafc; color: #1e293b; }
-        .header { background: #1e3a8a; padding: 20px 40px; color: white; display: flex; justify-content: space-between; align-items: center; }
-        .header a { color: white; text-decoration: none; font-weight: 500; }
-        .container { max-width: 900px; margin: 40px auto; padding: 20px; }
-        h1 { color: #1e3a8a; margin-bottom: 20px; font-size: 28px; }
-        .ticket-card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 5px solid #2563eb; display: flex; justify-content: space-between; align-items: center; }
-        .ticket-info h3 { margin-bottom: 5px; color: #1e293b; }
-        .ticket-info p { color: #64748b; font-size: 14px; margin-bottom: 2px; }
-        .ticket-price { font-size: 20px; font-weight: bold; color: #2563eb; }
-        .empty-state { text-align: center; padding: 40px; background: white; border-radius: 12px; }
-        .back-btn { display: inline-block; margin-top: 20px; padding: 12px 24px; background: #2563eb; color: white; text-decoration: none; border-radius: 8px; }
-    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <div class="header">
-        <strong>✈️ Авиатикет</strong>
-        <a href="/">На главную</a>
-    </div>
-    <div class="container">
-        <h1>Мои билеты</h1>
-        <div id="ticketsList">
-            <p style="color: #64748b;">Загрузка билетов...</p>
+<body class="bg-slate-50 text-slate-800">
+    <header class="bg-blue-600 text-white p-5 flex justify-between items-center">
+        <strong class="text-xl">✈️ Авиатикет</strong>
+        <a href="/" class="hover:underline">На главную</a>
+    </header>
+
+    <div class="max-w-4xl mx-auto p-6 mt-10">
+        <h1 class="text-2xl font-bold mb-6">Мои билеты</h1>
+        <div id="ticketsList" class="space-y-4">
+            <p class="text-slate-500">Загрузка билетов...</p>
         </div>
     </div>
 
     <script>
         async function loadTickets() {
             const container = document.getElementById('ticketsList');
+            const userEmail = localStorage.getItem('user_email');
+
+            // Если пользователь не вошел, просим его войти
+            if (!userEmail) {
+                container.innerHTML = `
+                    <div class="text-center py-10 bg-white rounded-xl shadow">
+                        <p class="text-5xl mb-4">🔒</p>
+                        <p class="text-slate-600 mb-4">Вы не вошли в аккаунт.</p>
+                        <a href="/login" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">Войти</a>
+                    </div>
+                `;
+                return;
+            }
+
             try {
-                const response = await fetch('/api/my-tickets');
+                // Передаем email в запрос, чтобы получить только его билеты
+                const response = await fetch('/api/my-tickets?email=' + encodeURIComponent(userEmail));
                 const tickets = await response.json();
 
                 if (tickets.length === 0) {
                     container.innerHTML = `
-                        <div class="empty-state">
-                            <p style="font-size: 48px; margin-bottom: 10px;">🎫</p>
-                            <p>У вас пока нет купленных билетов.</p>
-                            <a href="/" class="back-btn">Найти билеты</a>
+                        <div class="text-center py-10 bg-white rounded-xl shadow">
+                            <p class="text-5xl mb-4">🎫</p>
+                            <p class="text-slate-600 mb-4">У вас пока нет купленных билетов.</p>
+                            <a href="/" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">Найти билеты</a>
                         </div>
                     `;
                     return;
@@ -59,20 +62,20 @@
                     }
 
                     const card = document.createElement('div');
-                    card.className = 'ticket-card';
+                    card.className = 'bg-white border-l-4 border-blue-600 rounded-r-xl shadow p-5 flex justify-between items-center';
                     card.innerHTML = `
-                        <div class="ticket-info">
-                            <h3>${ticket.from_code} → ${ticket.to_code} (Рейс ${ticket.flight_number})</h3>
-                            <p>Пассажир: ${ticket.passenger}</p>
-                            <p>Вылет: ${dateStr}</p>
+                        <div>
+                            <h3 class="font-bold text-lg">${ticket.from_code} → ${ticket.to_code} (Рейс ${ticket.flight_number || 'Неизвестно'})</h3>
+                            <p class="text-sm text-slate-500 mt-1">Пассажир: ${ticket.passenger}</p>
+                            <p class="text-sm text-slate-500">Вылет: ${dateStr}</p>
                         </div>
-                        <div class="ticket-price">Куплен</div>
+                        <div class="text-blue-600 font-semibold">Куплен</div>
                     `;
                     container.appendChild(card);
                 });
             } catch (error) {
                 console.error(error);
-                container.innerHTML = `<p style="color: red;">Ошибка при загрузке билетов.</p>`;
+                container.innerHTML = `<p class="text-red-500">Ошибка при загрузке билетов.</p>`;
             }
         }
 

@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from flask import Flask, jsonify, request
 import firebase_admin
 from firebase_admin import credentials, firestore
+from google.cloud.firestore_v1 import Query
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 
@@ -109,28 +110,13 @@ def buy():
     except Exception:
         return jsonify(error="Рейс не найден или мест нет"), 409
 
-@app.get("/api/tickets/<tid>")
-def ticket(tid):
-    doc = db.collection("tickets").document(tid).get()
-    if not doc.exists:
-        return jsonify(error="Билет не найден"), 404
-    
-    data = doc.to_dict()
-    flight_doc = db.collection("flights").document(str(data['flight_id'])).get()
-    flight_number = flight_doc.to_dict().get('number') if flight_doc.exists else "Unknown"
-    depart_at = flight_doc.to_dict().get('depart_at') if flight_doc.exists else None
-    
-    return jsonify({
-        "id": doc.id,
-        "passenger": data.get('passenger'),
-        "email": data.get('email'),
-        "number": flight_number,
-        "depart_at": depart_at
-    }), 200
-
 @app.get("/api/my-tickets")
 def my_tickets():
-    tickets_ref = db.collection("tickets")
+    email = request.args.get('email')
+    if not email:
+        return jsonify([])
+
+    tickets_ref = db.collection("tickets").where("email", "==", email).order_by("created_at", direction=Query.DESCENDING).limit(10)
     docs = tickets_ref.stream()
     
     result = []
@@ -148,28 +134,18 @@ def my_tickets():
         
         result.append(t)
     
-    result.sort(key=lambda x: x.get('created_at', ''), reverse=True)
     return jsonify(result)
 
 @app.get("/")
-def index():
-    return app.send_static_file("index.html")
-
+def index(): return app.send_static_file("index.html")
 @app.get("/about")
-def about():
-    return app.send_static_file("about.html")
-
+def about(): return app.send_static_file("about.html")
 @app.get("/contacts")
-def contacts():
-    return app.send_static_file("contacts.html")
-
+def contacts(): return app.send_static_file("contacts.html")
 @app.get("/tickets")
-def tickets_page():
-    return app.send_static_file("tickets.html")
-
+def tickets_page(): return app.send_static_file("tickets.html")
 @app.get("/login")
-def login():
-    return app.send_static_file("login.html")
+def login(): return app.send_static_file("login.html")
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
